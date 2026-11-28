@@ -181,6 +181,25 @@ function karsabt_contact_details_shortcode() {
 }
 add_shortcode('karsabt_contact_details', 'karsabt_contact_details_shortcode');
 
+
+/** پیوند ثبت درخواست با حفظ شناسه خدمت متناسب با عنوان برگه جاری. */
+function karsabt_service_request_shortcode($atts = array()) {
+    $post_id = get_queried_object_id();
+    $title = $post_id ? get_the_title($post_id) : '';
+    $service_keys = array(
+        'ثبت شرکت' => 'company',
+        'ثبت برند' => 'trademark',
+        'کارت بازرگانی' => 'other',
+        'مجوز مشاغل خانگی' => 'home_business',
+        'پروانه کسب' => 'business',
+    );
+    $service_key = isset($service_keys[$title]) ? $service_keys[$title] : 'other';
+    $url = add_query_arg('service', $service_key, home_url('/#contact'));
+    $atts = shortcode_atts(array('label' => 'ثبت درخواست این خدمت'), $atts, 'karsabt_service_request');
+    return '<a class="ks-button" href="' . esc_url($url) . '">' . esc_html($atts['label']) . '</a>';
+}
+add_shortcode('karsabt_service_request', 'karsabt_service_request_shortcode');
+
 /** تشخیص افزونه‌های سئو برای جلوگیری از تولید متادیتای تکراری. */
 function karsabt_has_seo_plugin() {
     return defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION') ||
