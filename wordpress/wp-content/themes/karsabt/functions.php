@@ -138,6 +138,49 @@ function karsabt_contact_value($key) {
     return trim((string) get_theme_mod($key, ''));
 }
 
+
+/** نمایش اطلاعات تماس و شبکه‌های اجتماعی تنظیم‌شده در سفارشی‌ساز. */
+function karsabt_contact_details_shortcode() {
+    $phone = karsabt_contact_value('karsabt_contact_phone');
+    $email = karsabt_contact_value('karsabt_contact_email');
+    $location = karsabt_contact_value('karsabt_contact_location');
+    $items = array();
+
+    if ($phone) {
+        $phone_link = preg_replace('/[^0-9+]/', '', $phone);
+        $items[] = '<p><strong>تلفن:</strong> <a href="' . esc_url('tel:' . $phone_link) . '">' . esc_html($phone) . '</a></p>';
+    }
+    if ($email && is_email($email)) {
+        $items[] = '<p><strong>ایمیل:</strong> <a href="' . esc_url('mailto:' . sanitize_email($email)) . '">' . esc_html($email) . '</a></p>';
+    }
+    if ($location) {
+        $items[] = '<p><strong>محدوده فعالیت:</strong> ' . esc_html($location) . '</p>';
+    }
+
+    $socials = array(
+        'karsabt_whatsapp_url' => 'واتساپ',
+        'karsabt_telegram_url' => 'تلگرام',
+        'karsabt_rubika_url' => 'روبیکا',
+        'karsabt_eitaa_url' => 'ایتا',
+    );
+    $links = array();
+    foreach ($socials as $setting => $label) {
+        $url = karsabt_contact_value($setting);
+        if ($url && wp_http_validate_url($url)) {
+            $links[] = '<a href="' . esc_url($url) . '" rel="noopener noreferrer">' . esc_html($label) . '</a>';
+        }
+    }
+    if ($links) {
+        $items[] = '<p class="ks-contact__social-links"><strong>شبکه‌های اجتماعی:</strong> ' . implode(' | ', $links) . '</p>';
+    }
+
+    if (!$items) {
+        return '<p class="ks-landing__notice">اطلاعات تماس هنوز از بخش «اطلاعات تماس کارثبت» در سفارشی‌ساز وردپرس وارد نشده است.</p>';
+    }
+    return '<div class="ks-contact__details">' . implode("\n", $items) . '</div>';
+}
+add_shortcode('karsabt_contact_details', 'karsabt_contact_details_shortcode');
+
 /** تشخیص افزونه‌های سئو برای جلوگیری از تولید متادیتای تکراری. */
 function karsabt_has_seo_plugin() {
     return defined('WPSEO_VERSION') || defined('RANK_MATH_VERSION') ||
