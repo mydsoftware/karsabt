@@ -91,6 +91,24 @@ function karsabt_core_render_customer_admin_page() {
             }
             echo '</tbody></table>';
         }
+
+        $financial = karsabt_crm_customer_financial_summary($selected_id);
+        echo '<h2>خلاصه مالی مشتری</h2><table class="widefat striped"><tbody>';
+        echo '<tr><th>تعداد درخواست‌ها</th><td>' . esc_html(number_format_i18n($financial['order_count'])) . '</td><th>تعداد فاکتورها</th><td>' . esc_html(number_format_i18n($financial['invoice_count'])) . '</td></tr>';
+        echo '<tr><th>مجموع فاکتورها</th><td>' . esc_html(karsabt_finance_money($financial['invoiced_total'])) . '</td><th>مجموع پرداخت‌ها</th><td>' . esc_html(karsabt_finance_money($financial['paid_total'])) . '</td></tr>';
+        echo '<tr><th>مانده بدهی</th><td colspan="3"><strong>' . esc_html(karsabt_finance_money($financial['remaining_total'])) . '</strong></td></tr>';
+        echo '</tbody></table>';
+        echo '<h2>سوابق فاکتورها و پرداخت‌ها</h2>';
+        if (!$financial['invoices']) {
+            echo '<p>فاکتوری به این حساب مشتری متصل نشده است.</p>';
+        } else {
+            echo '<table class="widefat striped"><thead><tr><th>شماره فاکتور</th><th>شرح</th><th>تاریخ</th><th>مبلغ کل</th><th>پرداخت‌شده</th><th>مانده</th><th>وضعیت</th></tr></thead><tbody>';
+            foreach ($financial['invoices'] as $invoice_row) {
+                echo '<tr><td><bdi>' . esc_html($invoice_row['number'] ? $invoice_row['number'] : '#' . $invoice_row['id']) . '</bdi></td><td>' . esc_html($invoice_row['description']) . '</td><td>' . esc_html(mysql2date('Y/m/d', $invoice_row['date'])) . '</td><td>' . esc_html(karsabt_finance_money($invoice_row['total'])) . '</td><td>' . esc_html(karsabt_finance_money($invoice_row['paid'])) . '</td><td>' . esc_html(karsabt_finance_money($invoice_row['remaining'])) . '</td><td>' . esc_html($invoice_row['state']) . '</td></tr>';
+            }
+            echo '</tbody></table>';
+        }
+
         echo '</div>';
         return;
     }
