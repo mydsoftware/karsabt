@@ -230,6 +230,12 @@ karsabt_test('مبلغ وصولی از جدول پرداخت‌های واقعی
 karsabt_test('عملکرد کارشناسان از فعالیت‌های CRM و مسئولیت جاری پرونده تفکیک می‌شود', strpos($sales_dashboard, 'GROUP BY created_by') !== false && strpos($sales_dashboard, '_karsabt_assigned_user_id') !== false);
 karsabt_test('داشبورد فروش نرخ تبدیل غیرهم‌گروهی و گمراه‌کننده نمایش نمی‌دهد', strpos($sales_dashboard, 'نرخ تبدیل مشتری به سفارش به‌صورت هم‌گروهی محاسبه نشده') !== false);
 
+karsabt_test('فیلتر تاریخ داشبورد فروش از ورودی GET امن و با سقف سه‌ساله استفاده می‌کند', strpos($sales_dashboard, "sanitize_text_field(wp_unslash($_GET['sales_start']))") !== false && strpos($sales_dashboard, "sanitize_text_field(wp_unslash($_GET['sales_end']))") !== false && strpos($sales_dashboard, '->days > 1095') !== false);
+karsabt_test('بازه تاریخ محلی به محدوده UTC نیمه‌باز تبدیل می‌شود', strpos($sales_dashboard, "new DateTimeZone('UTC')") !== false && strpos($sales_dashboard, "$local_last->modify('+1 day')") !== false);
+karsabt_test('نمودار روند فروش از تجمیع ماهانه فاکتورها و پرداخت‌های واقعی ساخته می‌شود', strpos($sales_dashboard, 'function karsabt_sales_dashboard_trend') !== false && strpos($sales_dashboard, 'DATE_FORMAT(p.post_date_gmt') !== false && strpos($sales_dashboard, 'DATE_FORMAT(created_at') !== false);
+karsabt_test('نمودار فروش سقف مقیاس را از داده‌ها محاسبه و مقادیر را امن در عرض نوار قرار می‌دهد', strpos($sales_dashboard, '$trend_max = 1') !== false && strpos($sales_dashboard, "esc_attr((string) $invoice_width)") !== false && strpos($sales_dashboard, "esc_attr((string) $received_width)") !== false);
+
+
 $failed = array();
 foreach ($checks as $check) {
     echo ($check['ok'] ? '[موفق] ' : '[خطا] ') . $check['label'] . PHP_EOL;
