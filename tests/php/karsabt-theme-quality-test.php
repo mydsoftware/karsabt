@@ -204,10 +204,10 @@ karsabt_test('لینک تلفن در صفحه تماس امن‌سازی شده'
 karsabt_test('صفحه تعرفه استعلام خدمت را در لینک منتقل می‌کند', strpos($pricing, 'add_query_arg') !== false && strpos($pricing, "'service'") !== false);
 karsabt_test('بسته‌سازی قالب بدون پوشه گیت و تست', strpos($package_workflow, 'karsabt/.git/*') !== false && strpos($package_workflow, 'karsabt/tests/*') !== false);
 
-karsabt_test('لینک خدمات از کلیدهای معتبر فرم سفارش استفاده می‌کند', strpos($services_template, "'company'") !== false && strpos($services_template, "'trademark'") !== false && strpos($services_template, "'home_business'") !== false && strpos($services_template, "'business'") !== false);
+karsabt_test('الگوی خدمات از کلیدهای معتبر فرم سفارش استفاده می‌کند', strpos($services_pattern, 'service=company') !== false && strpos($services_pattern, 'service=trademark') !== false && strpos($services_pattern, 'service=business') !== false);
 karsabt_test('پیش‌انتخاب خدمت از پارامتر URL', strpos($theme_js, 'URLSearchParams(window.location.search)') !== false && strpos($theme_js, 'serviceSelect.value = serviceParam') !== false);
 karsabt_test('صفحه جزئیات خدمت از کلید استاندارد فرم استفاده می‌کند', strpos($detail_template, '$karsabt_service_key') !== false && strpos($detail_template, "'ثبت شرکت' => 'company'") !== false && strpos($detail_template, "add_query_arg('service', \$karsabt_service_key") !== false);
-karsabt_test('لینک داخلی دایرکتوری به صفحه جزئیات منتشرشده', strpos($services_template, 'get_page_by_path') !== false && strpos($services_template, 'مشاهده جزئیات') !== false);
+karsabt_test('پیوندهای کارت خدمات در الگوی بلوکی قابل ویرایش هستند', strpos($services_pattern, 'wp:button') !== false && strpos($services_pattern, 'ثبت درخواست') !== false);
 
 
 $crm_path = $root . '/wordpress/wp-content/plugins/karsabt-core/includes/class-karsabt-crm.php';
