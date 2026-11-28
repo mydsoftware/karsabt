@@ -25,11 +25,20 @@ if (get_theme_mod('karsabt_show_topbar', true) && ($contact_location || $contact
 <?php endif; ?>
 <header class="site-header">
     <div class="container nav-wrap">
-        <a class="brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="صفحه اصلی کارثبت">
-            <?php if (has_custom_logo()) { the_custom_logo(); } else { ?>
+        <?php if (has_custom_logo()) : ?>
+            <?php
+            $karsabt_logo_id = (int) get_theme_mod('custom_logo');
+            $karsabt_logo_alt = $karsabt_logo_id ? get_post_meta($karsabt_logo_id, '_wp_attachment_image_alt', true) : '';
+            if (!$karsabt_logo_alt) { $karsabt_logo_alt = get_bloginfo('name'); }
+            ?>
+            <a class="brand brand--custom-logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php echo esc_attr(sprintf('صفحه اصلی %s', get_bloginfo('name'))); ?>">
+                <?php echo wp_get_attachment_image($karsabt_logo_id, 'full', false, array('class' => 'custom-logo', 'alt' => $karsabt_logo_alt, 'decoding' => 'async')); ?>
+            </a>
+        <?php else : ?>
+            <a class="brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="صفحه اصلی کارثبت">
                 <span class="brand-mark" aria-hidden="true">✓</span><span>کارثبت<small>Karsabt.ir</small></span>
-            <?php } ?>
-        </a>
+            </a>
+        <?php endif; ?>
         <button class="menu-toggle" type="button" aria-label="باز کردن منوی اصلی" aria-controls="primary-navigation" aria-expanded="false">☰</button>
         <nav id="primary-navigation" class="main-nav" aria-label="منوی اصلی">
             <?php
