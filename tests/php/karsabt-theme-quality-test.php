@@ -219,6 +219,17 @@ karsabt_test('مانده بدهی از اختلاف مبلغ فاکتور و پ�
 karsabt_test('پروفایل مشتری خلاصه مالی و تاریخچه فاکتور را نمایش می‌دهد', strpos($customer_admin, 'خلاصه مالی مشتری') !== false && strpos($customer_admin, 'سوابق فاکتورها و پرداخت‌ها') !== false);
 karsabt_test('مبالغ مالی CRM با واحد ریال و تابع مالی اصلی نمایش داده می‌شوند', strpos($customer_admin, 'karsabt_finance_money(') !== false && strpos($finance_admin, "return number_format_i18n((int) \$amount) . ' ریال'") !== false);
 
+
+$sales_dashboard_path = $root . '/wordpress/wp-content/plugins/karsabt-core/includes/admin-sales-dashboard.php';
+$sales_dashboard = is_file($sales_dashboard_path) ? (string) file_get_contents($sales_dashboard_path) : '';
+karsabt_test('داشبورد فروش در افزونه وردپرس وجود دارد و بارگذاری می‌شود', is_file($sales_dashboard_path) && strpos($core, "admin-sales-dashboard.php") !== false);
+karsabt_test('دسترسی داشبورد عملکرد فروش فقط برای مدیر کل است', strpos($sales_dashboard, "'manage_options'") !== false && strpos($sales_dashboard, "if (!current_user_can('manage_options'))") !== false);
+karsabt_test('گزارش فروش بازه زمانی را اعتبارسنجی می‌کند', strpos($sales_dashboard, 'function karsabt_sales_dashboard_metrics') !== false && strpos($sales_dashboard, 'preg_match($valid_date') !== false && strpos($sales_dashboard, '$start_utc >= $end_utc') !== false);
+karsabt_test('قیف فروش از داده واقعی مشتری، سفارش و فاکتور محاسبه می‌شود', strpos($sales_dashboard, 'user_registered') !== false && strpos($sales_dashboard, "'karsabt_order'") !== false && strpos($sales_dashboard, "'karsabt_invoice'") !== false);
+karsabt_test('مبلغ وصولی از جدول پرداخت‌های واقعی مالی خوانده می‌شود', strpos($sales_dashboard, 'karsabt_finance_table()') !== false && strpos($sales_dashboard, 'SUM(amount)') !== false && strpos($sales_dashboard, 'created_at >= %s') !== false);
+karsabt_test('عملکرد کارشناسان از فعالیت‌های CRM و مسئولیت جاری پرونده تفکیک می‌شود', strpos($sales_dashboard, 'GROUP BY created_by') !== false && strpos($sales_dashboard, '_karsabt_assigned_user_id') !== false);
+karsabt_test('داشبورد فروش نرخ تبدیل غیرهم‌گروهی و گمراه‌کننده نمایش نمی‌دهد', strpos($sales_dashboard, 'نرخ تبدیل مشتری به سفارش به‌صورت هم‌گروهی محاسبه نشده') !== false);
+
 $failed = array();
 foreach ($checks as $check) {
     echo ($check['ok'] ? '[موفق] ' : '[خطا] ') . $check['label'] . PHP_EOL;
