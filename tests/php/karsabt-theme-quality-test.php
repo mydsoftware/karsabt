@@ -290,6 +290,19 @@ karsabt_test('الگوی تماس از شورت‌کدهای معتبر اطلا
 karsabt_test('شورت‌کد اطلاعات تماس پویا در قالب ثبت شده است', strpos($functions, "add_shortcode('karsabt_contact_details'") !== false && strpos($functions, 'karsabt_contact_phone') !== false && strpos($functions, 'karsabt_whatsapp_url') !== false);
 
 
+
+$service_detail = (string) file_get_contents($theme . '/page-templates/service-detail.php');
+$service_detail_pattern_path = $theme . '/patterns/service-detail.php';
+$service_detail_pattern = is_file($service_detail_pattern_path) ? (string) file_get_contents($service_detail_pattern_path) : '';
+karsabt_test('قالب جزئیات خدمت تمام محتوای برگه را از ویرایشگر وردپرس می‌خواند', strpos($service_detail, 'the_content()') !== false && strpos($service_detail, 'have_posts()') !== false);
+karsabt_test('قالب جزئیات خدمت فاقد سکشن‌ها و FAQ ثابت PHP است', strpos($service_detail, 'ks-service-detail__hero') === false && strpos($service_detail, '_karsabt_service_faq') === false && strpos($service_detail, 'ks-service-detail__aside') === false);
+karsabt_test('الگوی Gutenberg جزئیات خدمت ثبت شده است', is_file($service_detail_pattern_path) && strpos($service_detail_pattern, 'Slug: karsabt/service-detail') !== false);
+karsabt_test('الگوی جزئیات خدمت از بلوک‌های بومی و عنوان پویا استفاده می‌کند', strpos($service_detail_pattern, '<!-- wp:post-title') !== false && strpos($service_detail_pattern, '<!-- wp:list') !== false && strpos($service_detail_pattern, '<!-- wp:heading') !== false);
+karsabt_test('الگوی جزئیات خدمت شامل بخش معرفی، مراحل و پرسش‌های متداول است', strpos($service_detail_pattern, 'درباره این خدمت') !== false && strpos($service_detail_pattern, 'مراحل انجام کار') !== false && strpos($service_detail_pattern, 'سؤالات متداول') !== false);
+karsabt_test('دکمه درخواست خدمت از شورت‌کد اختصاصی با کلید خدمت استفاده می‌کند', strpos($service_detail_pattern, '[karsabt_service_request]') !== false && strpos($functions, "add_shortcode('karsabt_service_request'") !== false);
+karsabt_test('شورت‌کد درخواست خدمت کلیدهای معتبر فرم را نگاشت می‌کند', strpos($functions, "'ثبت شرکت' => 'company'") !== false && strpos($functions, "'ثبت برند' => 'trademark'") !== false && strpos($functions, "'مجوز مشاغل خانگی' => 'home_business'") !== false);
+
+
 $failed = array();
 foreach ($checks as $check) {
     echo ($check['ok'] ? '[موفق] ' : '[خطا] ') . $check['label'] . PHP_EOL;
