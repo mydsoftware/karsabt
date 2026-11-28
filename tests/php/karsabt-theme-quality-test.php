@@ -217,7 +217,7 @@ karsabt_test('فاکتورهای خصوصی فقط با شناسه حساب مش
 karsabt_test('پرداخت‌های CRM با تجمیع گروهی از جدول پرداخت‌های مالی خوانده می‌شوند', strpos($crm, 'GROUP BY invoice_id') !== false && strpos($crm, 'karsabt_finance_table()') !== false);
 karsabt_test('مانده بدهی از اختلاف مبلغ فاکتور و پرداخت محاسبه می‌شود', strpos($crm, '$remaining = max(0, $total - $paid)') !== false && strpos($crm, "'remaining_total'") !== false);
 karsabt_test('پروفایل مشتری خلاصه مالی و تاریخچه فاکتور را نمایش می‌دهد', strpos($customer_admin, 'خلاصه مالی مشتری') !== false && strpos($customer_admin, 'سوابق فاکتورها و پرداخت‌ها') !== false);
-karsabt_test('مبالغ مالی CRM با واحد ریال و تابع مالی اصلی نمایش داده می‌شوند', strpos($customer_admin, 'karsabt_finance_money(') !== false && strpos($finance_admin, "return number_format_i18n((int) $amount) . ' ریال'") !== false);
+karsabt_test('مبالغ مالی CRM با واحد ریال و تابع مالی اصلی نمایش داده می‌شوند', strpos($customer_admin, 'karsabt_finance_money(') !== false && strpos($finance_admin, "return number_format_i18n((int) \$amount) . ' ریال'") !== false);
 
 $failed = array();
 foreach ($checks as $check) {
