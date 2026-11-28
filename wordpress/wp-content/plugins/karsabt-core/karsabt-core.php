@@ -1185,3 +1185,4 @@ require_once __DIR__ . '/includes/class-karsabt-service-forms.php';
 require_once __DIR__ . '/includes/admin-operations-dashboard.php';
 require_once __DIR__ . '/includes/class-karsabt-time-tracking.php';
 require_once __DIR__ . '/includes/class-karsabt-audit.php';
+require_once __DIR__ . '/includes/admin-sales-dashboard.php';
