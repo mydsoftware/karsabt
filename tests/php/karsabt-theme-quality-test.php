@@ -278,6 +278,18 @@ karsabt_test('الگوی آماده و قابل ویرایش صفحه خدمات
 karsabt_test('الگوی خدمات از بلوک‌های استاندارد وردپرس استفاده می‌کند', strpos($services_pattern, '<!-- wp:columns') !== false && strpos($services_pattern, '<!-- wp:heading') !== false && strpos($services_pattern, '<!-- wp:buttons') !== false);
 karsabt_test('فرم سفارش در الگوی خدمات از شورت‌کد افزونه استفاده می‌کند', strpos($services_pattern, '[karsabt_order_form]') !== false);
 
+
+$contact_page = (string) file_get_contents($theme . '/page-templates/contact.php');
+$contact_pattern_path = $theme . '/patterns/contact.php';
+$contact_pattern = is_file($contact_pattern_path) ? (string) file_get_contents($contact_pattern_path) : '';
+karsabt_test('قالب صفحه تماس تمام محتوای برگه را از ویرایشگر وردپرس می‌خواند', strpos($contact_page, 'the_content()') !== false && strpos($contact_page, 'have_posts()') !== false);
+karsabt_test('قالب صفحه تماس فاقد محتوای ثابت و داده تماس تکراری است', strpos($contact_page, 'karsabt_contact_value') === false && strpos($contact_page, 'ks-contact__grid') === false);
+karsabt_test('الگوی تماس قابل ویرایش در وردپرس ثبت شده است', is_file($contact_pattern_path) && strpos($contact_pattern, 'Slug: karsabt/contact') !== false);
+karsabt_test('الگوی تماس از بلوک‌های بومی وردپرس استفاده می‌کند', strpos($contact_pattern, '<!-- wp:heading') !== false && strpos($contact_pattern, '<!-- wp:group') !== false);
+karsabt_test('الگوی تماس از شورت‌کدهای معتبر اطلاعات تماس و فرم سفارش استفاده می‌کند', strpos($contact_pattern, '[karsabt_contact_details]') !== false && strpos($contact_pattern, '[karsabt_order_form]') !== false);
+karsabt_test('شورت‌کد اطلاعات تماس پویا در قالب ثبت شده است', strpos($functions, "add_shortcode('karsabt_contact_details'") !== false && strpos($functions, 'karsabt_contact_phone') !== false && strpos($functions, 'karsabt_whatsapp_url') !== false);
+
+
 $failed = array();
 foreach ($checks as $check) {
     echo ($check['ok'] ? '[موفق] ' : '[خطا] ') . $check['label'] . PHP_EOL;
