@@ -74,9 +74,9 @@ karsabt_test('عدم نمایش اطلاعات تماس خالی در سربرگ
 karsabt_test('ساختار لوگوی سفارشی بدون پیوند تودرتو', strpos($header, 'wp_get_attachment_image($karsabt_logo_id') !== false && strpos($header, '<a class="brand brand--custom-logo"') !== false && strpos($header, 'the_custom_logo()') === false);
 karsabt_test('متن جایگزین لوگوی سفارشی و محدودیت اندازه واکنش‌گرا', strpos($header, '_wp_attachment_image_alt') !== false && strpos($css, '.brand--custom-logo .custom-logo') !== false && strpos($css, 'max-width: min(190px, 52vw)') !== false);
 $homepage = (string) file_get_contents($theme . '/front-page.php');
-karsabt_test('وجود دو مسیر اقدام واضح در بخش معرفی صفحه اصلی', strpos($homepage, 'ثبت سفارش آنلاین') !== false && strpos($homepage, 'href="#services"') !== false && strpos($homepage, 'hero-actions') !== false);
-karsabt_test('عدم نمایش کارت‌های مقاله ساختگی در صفحه اصلی', strpos($homepage, 'مقالات آموزشی پس از انتشار نوشته‌ها') === false && strpos($homepage, 'if ($q->have_posts())') !== false);
-karsabt_test('بهینه‌سازی پرس‌وجوی مقالات صفحه اصلی', strpos($homepage, "'no_found_rows' => true") !== false && strpos($homepage, "'ignore_sticky_posts' => true") !== false);
+karsabt_test('قالب صفحه اصلی محتوای برگه را از ویرایشگر وردپرس نمایش می‌دهد', strpos($homepage, 'the_content()') !== false && strpos($homepage, 'have_posts()') !== false);
+karsabt_test('عدم قراردادن متن و سکشن ثابت در قالب صفحه اصلی', strpos($homepage, 'ثبت شرکت و تغییرات') === false && strpos($homepage, 'hero-copy') === false && strpos($homepage, 'new WP_Query') === false);
+karsabt_test('قالب صفحه اصلی فقط نقش پوسته نمایش محتوای ویرایشگر را دارد', strpos($homepage, 'get_header()') !== false && strpos($homepage, 'get_footer()') !== false && strpos($homepage, 'the_content()') !== false);
 karsabt_test('عدم درج موقعیت جغرافیایی ثابت و غیرقابل تنظیم در تصویر معرفی', strpos($css, '.hero-art:after { content: "خدمات آنلاین کسب‌وکار"; }') !== false);
 
 // کنترل‌های امنیتی مشترک قالب و افزونه Karsabt Core.
