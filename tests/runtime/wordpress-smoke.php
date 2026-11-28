@@ -43,6 +43,11 @@ if (function_exists('karsabt_sales_dashboard_metrics')) {
     $assert(isset($salesMetrics['new_customers'], $salesMetrics['new_orders'], $salesMetrics['invoices'], $salesMetrics['received'], $salesMetrics['activities'], $salesMetrics['overdue_followups']), 'ساختار شاخص‌های داشبورد فروش کامل است');
     $invalidSalesMetrics = karsabt_sales_dashboard_metrics('invalid', 'invalid');
     $assert(0 === $invalidSalesMetrics['new_orders'] && 0 === $invalidSalesMetrics['received'], 'بازه زمانی نامعتبر در گزارش فروش به خروجی خالی و امن منجر می‌شود');
+
+    $salesTrend = karsabt_sales_dashboard_trend($salesStart, $salesEnd);
+    $assert(is_array($salesTrend), 'تابع روند ماهانه فروش آرایه معتبر برمی‌گرداند');
+    $assert(empty($salesTrend) || (isset($salesTrend[0]['key'], $salesTrend[0]['label'], $salesTrend[0]['invoiced'], $salesTrend[0]['received']) && is_int($salesTrend[0]['invoiced']) && is_int($salesTrend[0]['received'])), 'ساختار نقاط نمودار شامل ماه، فاکتور و وصول معتبر است');
+
 }
 
 
