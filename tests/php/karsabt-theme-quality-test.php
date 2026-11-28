@@ -184,13 +184,21 @@ karsabt_test('تعریف قالب صفحه فرود در سربرگ فایل', i
 
 karsabt_test('قالب درباره ما', is_file($theme . '/page-templates/about.php'));
 karsabt_test('قالب تماس با ما', is_file($theme . '/page-templates/contact.php') && strpos((string) file_get_contents($theme . '/page-templates/contact.php'), 'karsabt_contact_phone') !== false);
-karsabt_test('قالب تعرفه بدون قیمت ساختگی', is_file($theme . '/page-templates/pricing.php') && strpos((string) file_get_contents($theme . '/page-templates/pricing.php'), 'هزینه و شرایط اجرا') !== false);
+karsabt_test('قالب تعرفه تمام محتوای برگه را از ویرایشگر وردپرس می‌خواند', is_file($theme . '/page-templates/pricing.php') && strpos((string) file_get_contents($theme . '/page-templates/pricing.php'), 'the_content()') !== false && strpos((string) file_get_contents($theme . '/page-templates/pricing.php'), 'have_posts()') !== false);
 
 
 $landing = (string) file_get_contents($theme . '/page-templates/landing-page.php');
 $about = (string) file_get_contents($theme . '/page-templates/about.php');
 $contact = (string) file_get_contents($theme . '/page-templates/contact.php');
 $pricing = (string) file_get_contents($theme . '/page-templates/pricing.php');
+$pricing_pattern_path = $theme . '/patterns/pricing.php';
+$pricing_pattern = is_file($pricing_pattern_path) ? (string) file_get_contents($pricing_pattern_path) : '';
+karsabt_test('قالب تعرفه فاقد فهرست قیمت و کارت‌های ثابت PHP است', strpos($pricing, '$services = array(') === false && strpos($pricing, 'foreach ($services') === false);
+karsabt_test('الگوی آماده تعرفه خدمات برای Gutenberg وجود دارد', is_file($pricing_pattern_path) && strpos($pricing_pattern, 'Slug: karsabt/pricing') !== false);
+karsabt_test('الگوی تعرفه از بلوک‌های استاندارد وردپرس استفاده می‌کند', strpos($pricing_pattern, '<!-- wp:columns') !== false && strpos($pricing_pattern, '<!-- wp:heading') !== false && strpos($pricing_pattern, '<!-- wp:buttons') !== false);
+karsabt_test('لینک‌های استعلام تعرفه از کلیدهای استاندارد فرم استفاده می‌کنند', strpos($pricing_pattern, 'service=company') !== false && strpos($pricing_pattern, 'service=trademark') !== false && strpos($pricing_pattern, 'service=home_business') !== false && strpos($pricing_pattern, 'service=business') !== false && strpos($pricing_pattern, 'service=other') !== false);
+karsabt_test('فرم سفارش در الگوی تعرفه با شورت‌کد افزونه نمایش داده می‌شود', strpos($pricing_pattern, '[karsabt_order_form]') !== false);
+
 $package_workflow = (string) file_get_contents($root . '/.github/workflows/package-theme.yml');
 $services_template = (string) file_get_contents($theme . '/page-templates/services.php');
 $detail_template = (string) file_get_contents($theme . '/page-templates/service-detail.php');
@@ -201,7 +209,7 @@ karsabt_test('توضیح صفحه فرود از خلاصه قابل ویرایش
 karsabt_test('FAQ صفحه فرود با خروجی امن', strpos($landing, 'esc_html($ks_faq[\'question\'])') !== false && strpos($landing, 'wpautop(esc_html($ks_faq[\'answer\']))') !== false);
 karsabt_test('صفحه درباره شامل محتوای ویرایش‌پذیر است', strpos($about, 'the_content()') !== false);
 karsabt_test('لینک تلفن در صفحه تماس امن‌سازی شده', strpos($contact, 'esc_url(\'tel:\' . preg_replace') !== false && strpos($contact, 'esc_html($phone)') !== false);
-karsabt_test('صفحه تعرفه استعلام خدمت را در لینک منتقل می‌کند', strpos($pricing, 'add_query_arg') !== false && strpos($pricing, "'service'") !== false);
+karsabt_test('صفحه تعرفه از پارامترهای نامعتبر و قیمت‌های ثابت PHP استفاده نمی‌کند', strpos($pricing, 'add_query_arg') === false && strpos($pricing, '$services = array(') === false);
 karsabt_test('بسته‌سازی قالب بدون پوشه گیت و تست', strpos($package_workflow, 'karsabt/.git/*') !== false && strpos($package_workflow, 'karsabt/tests/*') !== false);
 
 karsabt_test('الگوی خدمات از کلیدهای معتبر فرم سفارش استفاده می‌کند', strpos((string) file_get_contents($theme . '/patterns/services.php'), 'service=company') !== false && strpos((string) file_get_contents($theme . '/patterns/services.php'), 'service=trademark') !== false && strpos((string) file_get_contents($theme . '/patterns/services.php'), 'service=business') !== false);
