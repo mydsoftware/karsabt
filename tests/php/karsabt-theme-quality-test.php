@@ -71,6 +71,8 @@ karsabt_test('کنترل نمایش دکمه موبایل', strpos($footer, "kar
 karsabt_test('تنظیم متن حقوق پابرگ', strpos($footer, "karsabt_footer_copyright") !== false);
 karsabt_test('تنظیم رنگ‌های برند با اعتبارسنجی رنگ', strpos($functions, "sanitize_hex_color") !== false && strpos($functions, "wp_add_inline_style") !== false && strpos($functions, "--ks-color-primary:") !== false && strpos($functions, "--ks-color-navy:") !== false);
 karsabt_test('عدم نمایش اطلاعات تماس خالی در سربرگ', strpos($header, '$contact_location || $contact_email || $contact_phone') !== false);
+karsabt_test('ساختار لوگوی سفارشی بدون پیوند تودرتو', strpos($header, 'wp_get_attachment_image($karsabt_logo_id') !== false && strpos($header, '<a class="brand brand--custom-logo"') !== false && strpos($header, 'the_custom_logo()') === false);
+karsabt_test('متن جایگزین لوگوی سفارشی و محدودیت اندازه واکنش‌گرا', strpos($header, '_wp_attachment_image_alt') !== false && strpos($css, '.brand--custom-logo .custom-logo') !== false && strpos($css, 'max-width: min(190px, 52vw)') !== false);
 
 // کنترل‌های امنیتی مشترک قالب و افزونه Karsabt Core.
 $core_path = $root . '/wordpress/wp-content/plugins/karsabt-core/karsabt-core.php';
