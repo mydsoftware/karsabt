@@ -147,3 +147,81 @@ function karsabt_crm_render_page() {
     }
     echo '</tbody></table></div>';
 }
+
+
+/**
+ * خلاصه مالی مشتری؛ داده‌ها فقط خواندنی و از فاکتورها و پرداخت‌های ثبت‌شده استخراج می‌شوند.
+ */
+function karsabt_crm_customer_financial_summary($customer_id) {
+    global $wpdb;
+    $customer_id = absint($customer_id);
+    $empty = array(
+        'order_count' => 0,
+        'invoice_count' => 0,
+        'invoiced_total' => 0,
+        'paid_total' => 0,
+        'remaining_total' => 0,
+        'invoices' => array(),
+    );
+    if (!$customer_id || !karsabt_crm_valid_customer($customer_id)) {
+        return $empty;
+    }
+
+    $order_ids = get_posts(array(
+        'post_type' => 'karsabt_order',
+        'post_status' => 'private',
+        'posts_per_page' => -1,
+        'fields' => 'ids',
+        'no_found_rows' => true,
+        'meta_key' => '_karsabt_customer_user_id',
+        'meta_value' => (string) $customer_id,
+    ));
+    $invoices = get_posts(array(
+        'post_type' => 'karsabt_invoice',
+        'post_status' => 'private',
+        'posts_per_page' => -1,
+        'orderby' => 'date',
+        'order' => 'DESC',
+        'meta_key' => '_karsabt_invoice_customer_user_id',
+        'meta_value' => (string) $customer_id,
+    ));
+    $summary = $empty;
+    $summary['order_count'] = count($order_ids);
+    $summary['invoice_count'] = count($invoices);
+    if (!$invoices) {
+        return $summary;
+    }
+
+    $invoice_ids = array_map('absint', wp_list_pluck($invoices, 'ID'));
+    $placeholders = implode(',', array_fill(0, count($invoice_ids), '%d'));
+    $payment_table = karsabt_finance_table();
+    $payment_rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT invoice_id, COALESCE(SUM(amount), 0) AS paid FROM {$payment_table} WHERE invoice_id IN ({$placeholders}) GROUP BY invoice_id",
+        $invoice_ids
+    ));
+    $paid_by_invoice = array();
+    foreach ((array) $payment_rows as $payment_row) {
+        $paid_by_invoice[(int) $payment_row->invoice_id] = (int) $payment_row->paid;
+    }
+
+    foreach ($invoices as $invoice) {
+        $invoice_id = (int) $invoice->ID;
+        $total = max(0, (int) get_post_meta($invoice_id, '_karsabt_invoice_amount', true));
+        $paid = max(0, (int) (isset($paid_by_invoice[$invoice_id]) ? $paid_by_invoice[$invoice_id] : 0));
+        $remaining = max(0, $total - $paid);
+        $summary['invoiced_total'] += $total;
+        $summary['paid_total'] += min($paid, $total);
+        $summary['remaining_total'] += $remaining;
+        $summary['invoices'][] = array(
+            'id' => $invoice_id,
+            'number' => (string) get_post_meta($invoice_id, '_karsabt_invoice_number', true),
+            'description' => (string) get_post_meta($invoice_id, '_karsabt_invoice_description', true),
+            'total' => $total,
+            'paid' => $paid,
+            'remaining' => $remaining,
+            'date' => $invoice->post_date,
+            'state' => $remaining <= 0 ? 'تسویه‌شده' : ($paid > 0 ? 'پرداخت بخشی' : 'پرداخت‌نشده'),
+        );
+    }
+    return $summary;
+}
