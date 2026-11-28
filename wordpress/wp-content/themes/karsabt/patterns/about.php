@@ -31,9 +31,10 @@
 <p>هدف ما ارائه اطلاعات روشن درباره مراحل، مدارک و هزینه‌های مرتبط با هر درخواست و کمک به انتخاب مسیر مناسب است.</p>
 <!-- /wp:paragraph --></div>
 <!-- wp:column -->
-<div class="wp-block-column"><!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
-<figure class="wp-block-image size-large"><img src="" alt="تصویر محیط یا تیم کارثبت"/></figure>
-<!-- /wp:image --></div><!-- /wp:columns --></div>
+<div class="wp-block-column"><!-- wp:paragraph -->
+<p>برای افزودن تصویر، از بلوک تصویر وردپرس استفاده کنید و تصویر دلخواه را از کتابخانه رسانه انتخاب کنید.</p>
+<!-- /wp:paragraph -->
+<!-- /wp:columns --></div>
 <!-- /wp:group -->
 
 <!-- wp:group {"className":"ks-about-values","layout":{"type":"constrained"}} -->
