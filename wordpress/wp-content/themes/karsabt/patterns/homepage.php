@@ -36,11 +36,9 @@
         <!-- /wp:column -->
         <!-- wp:column {"verticalAlignment":"center","width":"42%"} -->
         <div class="wp-block-column is-vertically-aligned-center" style="flex-basis:42%">
-            <!-- wp:image {"sizeSlug":"large","linkDestination":"none"} -->
-            <figure class="wp-block-image size-large"><img src="" alt="تصویر معرفی خدمات کارثبت"/></figure>
-            <!-- /wp:image -->
             <!-- wp:paragraph {"fontSize":"small"} -->
-            <p class="has-small-font-size">برای جایگزینی تصویر، روی تصویر کلیک و از کتابخانه رسانه وردپرس تصویر دلخواه را انتخاب کنید.</p>
+            <p class="has-small-font-size">از بلوک «تصویر» در همین ستون استفاده کنید و تصویر دلخواه را از کتابخانه رسانه وردپرس انتخاب نمایید.</p>
+            <!-- /wp:paragraph -->
             <!-- /wp:paragraph -->
         </div>
         <!-- /wp:column -->
