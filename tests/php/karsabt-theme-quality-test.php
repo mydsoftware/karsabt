@@ -234,6 +234,9 @@ karsabt_test('فیلتر تاریخ داشبورد فروش از ورودی GET 
 karsabt_test('بازه تاریخ محلی به محدوده UTC نیمه‌باز تبدیل می‌شود', strpos($sales_dashboard, "new DateTimeZone('UTC')") !== false && strpos($sales_dashboard, "\$local_last->modify('+1 day')") !== false);
 karsabt_test('نمودار روند فروش از تجمیع ماهانه فاکتورها و پرداخت‌های واقعی ساخته می‌شود', strpos($sales_dashboard, 'function karsabt_sales_dashboard_trend') !== false && strpos($sales_dashboard, 'DATE_FORMAT(p.post_date_gmt') !== false && strpos($sales_dashboard, 'DATE_FORMAT(created_at') !== false);
 karsabt_test('نمودار فروش سقف مقیاس را از داده‌ها محاسبه و مقادیر را امن در عرض نوار قرار می‌دهد', strpos($sales_dashboard, '$trend_max = 1') !== false && strpos($sales_dashboard, "esc_attr((string) \$invoice_width)") !== false && strpos($sales_dashboard, "esc_attr((string) \$received_width)") !== false);
+karsabt_test('مقایسه فروش با بازه قبلی هم‌طول انجام می‌شود', strpos($sales_dashboard, 'karsabt_sales_dashboard_change_percent') !== false && strpos($sales_dashboard, '$previous_metrics = karsabt_sales_dashboard_metrics') !== false && strpos($sales_dashboard, 'مقایسه با بازه زمانی قبل') !== false);
+karsabt_test('درصد تغییر هنگام صفر بودن مبنای مقایسه تقسیم بر صفر نمی‌کند', strpos($sales_dashboard, "if (0 === \$previous)") !== false && strpos($sales_dashboard, 'مبنای مقایسه صفر است') !== false);
+
 
 
 $failed = array();
