@@ -223,7 +223,7 @@ karsabt_test('بسته‌سازی قالب بدون پوشه گیت و تست', 
 
 karsabt_test('الگوی خدمات از کلیدهای معتبر فرم سفارش استفاده می‌کند', strpos((string) file_get_contents($theme . '/patterns/services.php'), 'service=company') !== false && strpos((string) file_get_contents($theme . '/patterns/services.php'), 'service=trademark') !== false && strpos((string) file_get_contents($theme . '/patterns/services.php'), 'service=business') !== false);
 karsabt_test('پیش‌انتخاب خدمت از پارامتر URL', strpos($theme_js, 'URLSearchParams(window.location.search)') !== false && strpos($theme_js, 'serviceSelect.value = serviceParam') !== false);
-karsabt_test('صفحه جزئیات خدمت از کلید استاندارد فرم استفاده می‌کند', strpos($detail_template, '$karsabt_service_key') !== false && strpos($detail_template, "'ثبت شرکت' => 'company'") !== false && strpos($detail_template, "add_query_arg('service', \$karsabt_service_key") !== false);
+karsabt_test('شورت‌کد صفحه جزئیات خدمت کلید استاندارد فرم را حفظ می‌کند', strpos($functions, "add_shortcode('karsabt_service_request'") !== false && strpos($functions, "'ثبت شرکت' => 'company'") !== false && strpos($functions, "add_query_arg('service', \\$service_key") !== false);
 karsabt_test('پیوندهای کارت خدمات در الگوی بلوکی قابل ویرایش هستند', strpos((string) file_get_contents($theme . '/patterns/services.php'), 'wp:button') !== false && strpos((string) file_get_contents($theme . '/patterns/services.php'), 'ثبت درخواست') !== false);
 
 
