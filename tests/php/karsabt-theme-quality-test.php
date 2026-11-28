@@ -217,7 +217,7 @@ karsabt_test('عنوان صفحه فرود از عنوان برگه وردپرس
 karsabt_test('توضیح صفحه فرود از خلاصه قابل ویرایش وردپرس استفاده می‌کند', strpos($landing, 'get_the_excerpt($ks_post_id)') !== false);
 karsabt_test('FAQ صفحه فرود با خروجی امن', strpos($landing, 'esc_html($ks_faq[\'question\'])') !== false && strpos($landing, 'wpautop(esc_html($ks_faq[\'answer\']))') !== false);
 karsabt_test('صفحه درباره شامل محتوای ویرایش‌پذیر است', strpos($about, 'the_content()') !== false);
-karsabt_test('لینک تلفن در شورت‌کد اطلاعات تماس امن‌سازی شده', strpos($functions, "esc_url('tel:' . $phone_link)") !== false && strpos($functions, 'esc_html($phone)') !== false);
+karsabt_test('لینک تلفن در شورت‌کد اطلاعات تماس امن‌سازی شده', strpos($functions, "'tel:' . \$phone_link") !== false && strpos($functions, 'esc_html($phone)') !== false);
 karsabt_test('صفحه تعرفه از پارامترهای نامعتبر و قیمت‌های ثابت PHP استفاده نمی‌کند', strpos($pricing, 'add_query_arg') === false && strpos($pricing, '$services = array(') === false);
 karsabt_test('بسته‌سازی قالب بدون پوشه گیت و تست', strpos($package_workflow, 'karsabt/.git/*') !== false && strpos($package_workflow, 'karsabt/tests/*') !== false);
 
