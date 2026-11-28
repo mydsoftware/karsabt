@@ -46,6 +46,11 @@ if (function_exists('karsabt_sales_dashboard_metrics')) {
 
     $salesTrend = karsabt_sales_dashboard_trend($salesStart, $salesEnd);
     $assert(is_array($salesTrend), 'تابع روند ماهانه فروش آرایه معتبر برمی‌گرداند');
+    $assert('۰٪' === karsabt_sales_dashboard_change_percent(0, 0), 'درصد تغییر برای دو مقدار صفر بدون خطا محاسبه می‌شود');
+    $assert('مبنای مقایسه صفر است' === karsabt_sales_dashboard_change_percent(10, 0), 'مبنای صفر به‌صورت صریح گزارش می‌شود');
+    $assert(false !== strpos(karsabt_sales_dashboard_change_percent(150, 100), '+50'), 'افزایش نسبت به دوره قبل با درصد مثبت محاسبه می‌شود');
+    $assert(false !== strpos(karsabt_sales_dashboard_change_percent(50, 100), '-50'), 'کاهش نسبت به دوره قبل با درصد منفی محاسبه می‌شود');
+
     $assert(empty($salesTrend) || (isset($salesTrend[0]['key'], $salesTrend[0]['label'], $salesTrend[0]['invoiced'], $salesTrend[0]['received']) && is_int($salesTrend[0]['invoiced']) && is_int($salesTrend[0]['received'])), 'ساختار نقاط نمودار شامل ماه، فاکتور و وصول معتبر است');
 
 }
