@@ -111,6 +111,14 @@ function karsabt_sales_dashboard_trend($start_utc, $end_utc) {
     return $result;
 }
 
+function karsabt_sales_dashboard_change_percent($current, $previous) {
+    $current = (int) $current;
+    $previous = (int) $previous;
+    if (0 === $previous) { return 0 === $current ? '۰٪' : 'مبنای مقایسه صفر است'; }
+    $change = (($current - $previous) / $previous) * 100;
+    return ($change > 0 ? '+' : '') . number_format_i18n($change, 1) . '٪';
+}
+
 function karsabt_sales_dashboard_render() {
     if (!current_user_can('manage_options')) { wp_die('دسترسی غیرمجاز'); }
     global $wpdb;
@@ -131,6 +139,10 @@ function karsabt_sales_dashboard_render() {
     $start_utc = $local_start->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     $end_utc = $local_end->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     $m = karsabt_sales_dashboard_metrics($start_utc, $end_utc);
+    $period_days = max(1, (int) $local_start->diff($local_end)->days);
+    $previous_start = $local_start->modify('-' . $period_days . ' days');
+    $previous_start_utc = $previous_start->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    $previous_metrics = karsabt_sales_dashboard_metrics($previous_start_utc, $start_utc);
     $trend = karsabt_sales_dashboard_trend($start_utc, $end_utc);
     $trend_max = 1;
     foreach ($trend as $point) { $trend_max = max($trend_max, $point['invoiced'], $point['received']); }
@@ -173,6 +185,23 @@ function karsabt_sales_dashboard_render() {
         echo '<div class="karsabt-sales-card"><strong>' . esc_html($label) . '</strong><b>' . esc_html($value) . '</b></div>';
     }
     echo '</div>';
+
+    echo '<h2>مقایسه با بازه زمانی قبل</h2>';
+    echo '<table class="widefat striped"><thead><tr><th>شاخص</th><th>بازه فعلی</th><th>بازه قبلی هم‌طول</th><th>تغییر</th></tr></thead><tbody>';
+    $comparison = array(
+        'مشتریان جدید' => array($m['new_customers'], $previous_metrics['new_customers']),
+        'درخواست‌های جدید' => array($m['new_orders'], $previous_metrics['new_orders']),
+        'فاکتورهای صادرشده' => array($m['invoices'], $previous_metrics['invoices']),
+        'مبلغ فاکتورهای صادرشده' => array($m['invoiced'], $previous_metrics['invoiced']),
+        'مبلغ وصول‌شده' => array($m['received'], $previous_metrics['received']),
+    );
+    foreach ($comparison as $label => $values) {
+        $format = (false !== strpos($label, 'مبلغ')) ? 'karsabt_finance_money' : 'number_format_i18n';
+        $current_value = function_exists($format) ? call_user_func($format, $values[0]) : number_format_i18n($values[0]);
+        $previous_value = function_exists($format) ? call_user_func($format, $values[1]) : number_format_i18n($values[1]);
+        echo '<tr><td>' . esc_html($label) . '</td><td>' . esc_html($current_value) . '</td><td>' . esc_html($previous_value) . '</td><td>' . esc_html(karsabt_sales_dashboard_change_percent($values[0], $values[1])) . '</td></tr>';
+    }
+    echo '</tbody></table>';
 
     echo '<h2>روند ماهانه صدور فاکتور و وصول</h2>';
     echo '<div class="karsabt-sales-card" style="margin:12px 0;overflow-x:auto"><div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px"><span>■ مبلغ فاکتور</span><span>■ مبلغ وصولی</span></div>';
