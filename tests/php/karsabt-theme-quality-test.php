@@ -189,6 +189,15 @@ karsabt_test('قالب تعرفه تمام محتوای برگه را از وی�
 
 $landing = (string) file_get_contents($theme . '/page-templates/landing-page.php');
 $about = (string) file_get_contents($theme . '/page-templates/about.php');
+$about_pattern_path = $theme . '/patterns/about.php';
+$about_pattern = is_file($about_pattern_path) ? (string) file_get_contents($about_pattern_path) : '';
+karsabt_test('قالب درباره ما محتوای برگه را از ویرایشگر وردپرس می‌خواند', strpos($about, 'the_content()') !== false && strpos($about, 'have_posts()') !== false);
+karsabt_test('قالب درباره ما فاقد سکشن‌ها و کارت‌های ثابت PHP است', strpos($about, 'ks-info-page__trust') === false && strpos($about, 'شفافیت در مسیر انجام خدمات') === false);
+karsabt_test('الگوی آماده درباره کارثبت وجود دارد', is_file($about_pattern_path) && strpos($about_pattern, 'Slug: karsabt/about') !== false);
+karsabt_test('الگوی درباره ما با بلوک‌های استاندارد وردپرس ساخته شده است', strpos($about_pattern, '<!-- wp:columns') !== false && strpos($about_pattern, '<!-- wp:heading') !== false);
+karsabt_test('الگوی درباره ما تصویر با آدرس خالی ندارد', strpos($about_pattern, 'src=""') === false);
+karsabt_test('فرم سفارش در الگوی درباره ما از شورت‌کد افزونه استفاده می‌کند', strpos($about_pattern, '[karsabt_order_form]') !== false);
+
 $contact = (string) file_get_contents($theme . '/page-templates/contact.php');
 $pricing = (string) file_get_contents($theme . '/page-templates/pricing.php');
 $pricing_pattern_path = $theme . '/patterns/pricing.php';
