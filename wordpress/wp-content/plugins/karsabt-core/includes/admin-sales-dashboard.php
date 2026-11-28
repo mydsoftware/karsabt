@@ -76,14 +76,64 @@ function karsabt_sales_dashboard_metrics($start_utc, $end_utc) {
     return $metrics;
 }
 
+/**
+ * روند ماهانه فاکتور و وصول در بازه انتخابی؛ کلید ماه بر اساس UTC دیتابیس است.
+ */
+function karsabt_sales_dashboard_trend($start_utc, $end_utc) {
+    global $wpdb;
+    $posts = $wpdb->posts;
+    $invoice_rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT DATE_FORMAT(p.post_date_gmt, '%%Y-%%m') AS month_key, COALESCE(SUM(CAST(pm.meta_value AS UNSIGNED)),0) AS total FROM {$posts} p INNER JOIN {$wpdb->postmeta} pm ON pm.post_id = p.ID AND pm.meta_key = %s WHERE p.post_type = %s AND p.post_status = %s AND p.post_date_gmt >= %s AND p.post_date_gmt < %s GROUP BY month_key ORDER BY month_key ASC",
+        '_karsabt_invoice_amount', 'karsabt_invoice', 'private', $start_utc, $end_utc
+    ));
+    $payments_table = function_exists('karsabt_finance_table') ? karsabt_finance_table() : '';
+    $payment_rows = $payments_table ? $wpdb->get_results($wpdb->prepare(
+        "SELECT DATE_FORMAT(created_at, '%%Y-%%m') AS month_key, COALESCE(SUM(amount),0) AS total FROM {$payments_table} WHERE created_at >= %s AND created_at < %s GROUP BY month_key ORDER BY month_key ASC",
+        $start_utc, $end_utc
+    )) : array();
+    $invoices = array();
+    $payments = array();
+    foreach ((array) $invoice_rows as $row) { $invoices[$row->month_key] = (int) $row->total; }
+    foreach ((array) $payment_rows as $row) { $payments[$row->month_key] = (int) $row->total; }
+
+    $start = new DateTimeImmutable(substr($start_utc, 0, 7) . '-01 00:00:00', new DateTimeZone('UTC'));
+    $last = (new DateTimeImmutable($end_utc, new DateTimeZone('UTC')))->modify('-1 second');
+    $result = array();
+    for ($cursor = $start; $cursor <= $last && count($result) < 37; $cursor = $cursor->modify('+1 month')) {
+        $key = $cursor->format('Y-m');
+        $result[] = array(
+            'key' => $key,
+            'label' => wp_date('Y/m', $cursor->getTimestamp()),
+            'invoiced' => isset($invoices[$key]) ? $invoices[$key] : 0,
+            'received' => isset($payments[$key]) ? $payments[$key] : 0,
+        );
+    }
+    return $result;
+}
+
 function karsabt_sales_dashboard_render() {
     if (!current_user_can('manage_options')) { wp_die('دسترسی غیرمجاز'); }
     global $wpdb;
-    $local_start = new DateTimeImmutable(wp_date('Y-m-01 00:00:00'), wp_timezone());
-    $local_end = $local_start->modify('+1 month');
+    $default_start = wp_date('Y-m-01');
+    $default_end = wp_date('Y-m-d');
+    $start_input = isset($_GET['sales_start']) ? sanitize_text_field(wp_unslash($_GET['sales_start'])) : $default_start;
+    $end_input = isset($_GET['sales_end']) ? sanitize_text_field(wp_unslash($_GET['sales_end'])) : $default_end;
+    $date_format = 'Y-m-d';
+    $local_start = DateTimeImmutable::createFromFormat('!' . $date_format, $start_input, wp_timezone());
+    $local_last = DateTimeImmutable::createFromFormat('!' . $date_format, $end_input, wp_timezone());
+    $date_error = false;
+    if (!$local_start || !$local_last || $local_start->format($date_format) !== $start_input || $local_last->format($date_format) !== $end_input || $local_last < $local_start || $local_start->diff($local_last)->days > 1095) {
+        $date_error = true;
+        $local_start = DateTimeImmutable::createFromFormat('!' . $date_format, $default_start, wp_timezone());
+        $local_last = DateTimeImmutable::createFromFormat('!' . $date_format, $default_end, wp_timezone());
+    }
+    $local_end = $local_last->modify('+1 day');
     $start_utc = $local_start->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     $end_utc = $local_end->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     $m = karsabt_sales_dashboard_metrics($start_utc, $end_utc);
+    $trend = karsabt_sales_dashboard_trend($start_utc, $end_utc);
+    $trend_max = 1;
+    foreach ($trend as $point) { $trend_max = max($trend_max, $point['invoiced'], $point['received']); }
 
     $staff = get_users(array(
         'role__in' => array('administrator', 'karsabt_case_worker'),
@@ -99,7 +149,14 @@ function karsabt_sales_dashboard_render() {
     foreach ((array) $activity_rows as $row) { $by_user[(int) $row->created_by] = $row; }
 
     echo '<div class="wrap"><h1>عملکرد تیم و قیف فروش</h1>';
-    echo '<p>گزارش ماه جاری: ' . esc_html(wp_date('Y/m/01')) . ' تا ' . esc_html(wp_date('Y/m/t')) . '؛ مبالغ بر حسب ریال هستند.</p>';
+    if ($date_error) { echo '<div class="notice notice-warning"><p>بازه انتخابی معتبر نیست؛ گزارش بازه پیش‌فرض نمایش داده شد. حداکثر بازه مجاز ۳ سال است.</p></div>'; }
+    echo '<form method="get" action="' . esc_url(admin_url('edit.php')) . '" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:16px 0">';
+    echo '<input type="hidden" name="post_type" value="karsabt_order"><input type="hidden" name="page" value="karsabt-sales-dashboard">';
+    echo '<label>از تاریخ <input type="date" name="sales_start" value="' . esc_attr($local_start->format('Y-m-d')) . '" required></label>';
+    echo '<label>تا تاریخ <input type="date" name="sales_end" value="' . esc_attr($local_last->format('Y-m-d')) . '" required></label>';
+    echo '<button class="button button-primary" type="submit">اعمال بازه</button>';
+    echo '</form>';
+    echo '<p>گزارش از ' . esc_html($local_start->format('Y/m/d')) . ' تا ' . esc_html($local_last->format('Y/m/d')) . '؛ مبالغ بر حسب ریال هستند.</p>';
     echo '<style>.karsabt-sales-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}.karsabt-sales-card{background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:16px}.karsabt-sales-card strong{display:block;color:#50575e;font-size:13px}.karsabt-sales-card b{display:block;font-size:25px;margin-top:8px}</style>';
     $cards = array(
         'مشتریان جدید' => number_format_i18n($m['new_customers']),
@@ -114,6 +171,24 @@ function karsabt_sales_dashboard_render() {
     echo '<div class="karsabt-sales-grid">';
     foreach ($cards as $label => $value) {
         echo '<div class="karsabt-sales-card"><strong>' . esc_html($label) . '</strong><b>' . esc_html($value) . '</b></div>';
+    }
+    echo '</div>';
+
+    echo '<h2>روند ماهانه صدور فاکتور و وصول</h2>';
+    echo '<div class="karsabt-sales-card" style="margin:12px 0;overflow-x:auto"><div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px"><span>■ مبلغ فاکتور</span><span>■ مبلغ وصولی</span></div>';
+    if (!$trend) {
+        echo '<p>داده‌ای برای بازه انتخابی وجود ندارد.</p>';
+    } else {
+        foreach ($trend as $point) {
+            $invoice_width = (int) round(($point['invoiced'] / $trend_max) * 100);
+            $received_width = (int) round(($point['received'] / $trend_max) * 100);
+            echo '<div style="min-width:230px;display:grid;grid-template-columns:65px 1fr;gap:8px;align-items:center;margin:10px 0">';
+            echo '<strong>' . esc_html($point['label']) . '</strong><div>';
+            echo '<div style="height:12px;background:#f0f0f1;border-radius:3px;margin:3px 0"><div style="height:12px;width:' . esc_attr((string) $invoice_width) . '%;background:#2271b1;border-radius:3px"></div></div>';
+            echo '<div style="height:12px;background:#f0f0f1;border-radius:3px;margin:3px 0"><div style="height:12px;width:' . esc_attr((string) $received_width) . '%;background:#00a32a;border-radius:3px"></div></div>';
+            echo '<small>فاکتور: ' . esc_html(function_exists('karsabt_finance_money') ? karsabt_finance_money($point['invoiced']) : number_format_i18n($point['invoiced'])) . ' | وصول: ' . esc_html(function_exists('karsabt_finance_money') ? karsabt_finance_money($point['received']) : number_format_i18n($point['received'])) . '</small>';
+            echo '</div></div>';
+        }
     }
     echo '</div>';
 
