@@ -98,3 +98,15 @@ button, input, select, textarea { font: inherit; }
 @media (max-width: 760px) {
   .site-header .brand--custom-logo .custom-logo { max-width: min(190px, 52vw); max-height: 64px; }
 }
+
+
+/* بهبود مسیر اقدام در قهرمان صفحه اصلی */
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.25rem; }
+.hero-actions .btn { min-height: 48px; }
+.hero-actions .btn-outline { background: #fff; color: var(--blue); border: 1px solid var(--line); box-shadow: none; }
+.hero-actions .btn-outline:hover { background: var(--pale); color: var(--navy); }
+.hero-art:after { content: "خدمات آنلاین کسب‌وکار"; }
+@media (max-width: 760px) {
+  .hero-actions { justify-content: center; }
+  .hero-actions .btn { flex: 1 1 100%; }
+}
