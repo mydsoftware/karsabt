@@ -131,6 +131,40 @@ if (!is_wp_error($staffId) && !is_wp_error($customerId)) {
     ), true);
 
     if (!is_wp_error($orderA) && !is_wp_error($orderB)) {
+
+        update_post_meta($orderA, '_karsabt_customer_user_id', $customerId);
+        $financeInvoiceId = wp_insert_post(array(
+            'post_type' => 'karsabt_invoice',
+            'post_status' => 'private',
+            'post_title' => 'آزمون فاکتور CRM',
+        ), true);
+        if (!is_wp_error($financeInvoiceId) && $financeInvoiceId) {
+            update_post_meta($financeInvoiceId, '_karsabt_invoice_customer_user_id', $customerId);
+            update_post_meta($financeInvoiceId, '_karsabt_invoice_amount', 1000);
+            update_post_meta($financeInvoiceId, '_karsabt_invoice_number', 'CRM-CI-' . $financeInvoiceId);
+            update_post_meta($financeInvoiceId, '_karsabt_invoice_description', 'فاکتور آزمایشی CRM');
+            $paymentInserted = $wpdb->insert(karsabt_finance_table(), array(
+                'invoice_id' => $financeInvoiceId,
+                'amount' => 400,
+                'method' => 'cash',
+                'reference' => '',
+                'note' => 'آزمون خودکار',
+                'created_by' => get_current_user_id(),
+                'created_at' => current_time('mysql', true),
+            ), array('%d', '%d', '%s', '%s', '%s', '%d', '%s'));
+            $financeSummary = karsabt_crm_customer_financial_summary($customerId);
+            $assert(false !== $paymentInserted, 'پرداخت آزمایشی برای فاکتور CRM ثبت می‌شود');
+            $assert($financeSummary['order_count'] >= 1, 'تعداد درخواست‌های متصل به مشتری در خلاصه مالی محاسبه می‌شود');
+            $assert(1 === $financeSummary['invoice_count'], 'تعداد فاکتورهای مشتری در خلاصه مالی محاسبه می‌شود');
+            $assert(1000 === $financeSummary['invoiced_total'], 'مجموع مبلغ فاکتورهای مشتری درست محاسبه می‌شود');
+            $assert(400 === $financeSummary['paid_total'], 'مجموع پرداخت‌های مشتری درست محاسبه می‌شود');
+            $assert(600 === $financeSummary['remaining_total'], 'مانده بدهی مشتری درست محاسبه می‌شود');
+            $wpdb->delete(karsabt_finance_table(), array('invoice_id' => $financeInvoiceId), array('%d'));
+            wp_delete_post($financeInvoiceId, true);
+        } else {
+            $assert(false, 'ایجاد فاکتور آزمایشی برای CRM موفق است');
+        }
+
         update_post_meta($orderA, '_karsabt_assigned_user_id', $staffId);
         update_post_meta($orderB, '_karsabt_assigned_user_id', $customerId);
         $assert(function_exists('karsabt_docs_user_can_access_order'), 'کنترل دسترسی دریافت مدارک بارگذاری شده است');
