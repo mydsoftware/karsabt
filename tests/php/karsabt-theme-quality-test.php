@@ -252,6 +252,15 @@ karsabt_test('درصد تغییر هنگام صفر بودن مبنای مقای
 
 
 
+$services_page = (string) file_get_contents($theme . '/page-templates/services.php');
+$services_pattern_path = $theme . '/patterns/services.php';
+$services_pattern = is_file($services_pattern_path) ? (string) file_get_contents($services_pattern_path) : '';
+karsabt_test('قالب صفحه خدمات تمام محتوای برگه را از ویرایشگر وردپرس می‌خواند', strpos($services_page, 'the_content()') !== false && strpos($services_page, 'have_posts()') !== false);
+karsabt_test('قالب صفحه خدمات فاقد کارت‌ها و سکشن‌های ثابت PHP است', strpos($services_page, '$services = array(') === false && strpos($services_page, 'ks-services-process') === false);
+karsabt_test('الگوی آماده و قابل ویرایش صفحه خدمات ثبت شده است', is_file($services_pattern_path) && strpos($services_pattern, 'Slug: karsabt/services') !== false);
+karsabt_test('الگوی خدمات از بلوک‌های استاندارد وردپرس استفاده می‌کند', strpos($services_pattern, '<!-- wp:columns') !== false && strpos($services_pattern, '<!-- wp:heading') !== false && strpos($services_pattern, '<!-- wp:buttons') !== false);
+karsabt_test('فرم سفارش در الگوی خدمات از شورت‌کد افزونه استفاده می‌کند', strpos($services_pattern, '[karsabt_order_form]') !== false);
+
 $failed = array();
 foreach ($checks as $check) {
     echo ($check['ok'] ? '[موفق] ' : '[خطا] ') . $check['label'] . PHP_EOL;
