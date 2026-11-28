@@ -27,6 +27,32 @@ if (!$ks_faq_items) {
 }
 $ks_description = has_excerpt($ks_post_id) ? get_the_excerpt($ks_post_id) : 'خدمات ثبت شرکت در ایران با راهنمایی مرحله‌به‌مرحله کارثبت؛ بررسی شرایط، انتخاب نوع شرکت، آماده‌سازی مدارک و پیگیری فرایند ثبت. برای دریافت مشاوره از طریق تماس یا پیام‌رسان‌ها ارتباط بگیرید.';
 get_header();
+
+$ks_page = get_post($ks_post_id);
+$ks_has_elementor_content = get_post_meta($ks_post_id, '_elementor_edit_mode', true) === 'builder';
+$ks_has_editor_content = $ks_page instanceof WP_Post && trim((string) $ks_page->post_content) !== '';
+
+/*
+ * اگر برگه با Elementor ساخته شده یا محتوای ویرایشگر دارد،
+ * محتوای صفحه را از خود وردپرس نمایش بده؛ نسخه مستقل قدیمی فقط
+ * برای برگه‌های خالی باقی می‌ماند تا صفحات منتشرشده نشکنند.
+ */
+if ($ks_has_elementor_content || $ks_has_editor_content) :
+?>
+<main id="main-content" class="ks-onepage ks-onepage--editable" dir="rtl">
+    <div class="ks-onepage__container ks-onepage__editable-content">
+        <?php
+        while (have_posts()) :
+            the_post();
+            the_content();
+        endwhile;
+        ?>
+    </div>
+</main>
+<?php
+    get_footer();
+    return;
+endif;
 ?>
 <main id="main-content" class="ks-onepage" dir="rtl">
 <header class="ks-onepage__header"><div class="ks-onepage__container ks-onepage__header-inner">
