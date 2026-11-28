@@ -210,6 +210,15 @@ karsabt_test('زمان یادآوری در UTC ذخیره و در منطقه ز�
 karsabt_test('بستن پیگیری فقط برای فعالیت باز مجاز است', strpos($crm, "'completed_at' => null") !== false && strpos($crm, "'activity_type' => 'followup'") !== false);
 karsabt_test('شرح فعالیت با پاک‌سازی ورودی و محدودیت طول ذخیره می‌شود', strpos($crm, 'sanitize_textarea_field') !== false && strpos($crm, 'strlen($details) > 4000') !== false);
 
+
+$finance_admin = (string) file_get_contents($root . '/wordpress/wp-content/plugins/karsabt-core/includes/admin-finance.php');
+karsabt_test('خلاصه مالی CRM از حساب مشتری معتبر استخراج می‌شود', strpos($crm, 'function karsabt_crm_customer_financial_summary') !== false && strpos($crm, 'karsabt_crm_valid_customer($customer_id)') !== false);
+karsabt_test('فاکتورهای خصوصی فقط با شناسه حساب مشتری فیلتر می‌شوند', strpos($crm, "'post_type' => 'karsabt_invoice'") !== false && strpos($crm, "'_karsabt_invoice_customer_user_id'") !== false && strpos($crm, "'post_status' => 'private'") !== false);
+karsabt_test('پرداخت‌های CRM با تجمیع گروهی از جدول پرداخت‌های مالی خوانده می‌شوند', strpos($crm, 'GROUP BY invoice_id') !== false && strpos($crm, 'karsabt_finance_table()') !== false);
+karsabt_test('مانده بدهی از اختلاف مبلغ فاکتور و پرداخت محاسبه می‌شود', strpos($crm, '$remaining = max(0, $total - $paid)') !== false && strpos($crm, "'remaining_total'") !== false);
+karsabt_test('پروفایل مشتری خلاصه مالی و تاریخچه فاکتور را نمایش می‌دهد', strpos($customer_admin, 'خلاصه مالی مشتری') !== false && strpos($customer_admin, 'سوابق فاکتورها و پرداخت‌ها') !== false);
+karsabt_test('مبالغ مالی CRM با واحد ریال و تابع مالی اصلی نمایش داده می‌شوند', strpos($customer_admin, 'karsabt_finance_money(') !== false && strpos($finance_admin, "return number_format_i18n((int) $amount) . ' ریال'") !== false);
+
 $failed = array();
 foreach ($checks as $check) {
     echo ($check['ok'] ? '[موفق] ' : '[خطا] ') . $check['label'] . PHP_EOL;
