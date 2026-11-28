@@ -8,6 +8,9 @@ $css_path = $theme . '/assets/css/design-system.css';
 $css = is_file($css_path) ? file_get_contents($css_path) : '';
 $checks = array(
  'فایل الگوی صفحه فرود موجود است' => is_file($template),
+ 'محتوای Gutenberg ویرایش‌پذیر است' => strpos($source, 'the_content();') !== false && strpos($source, '$ks_has_editor_content') !== false,
+ 'محتوای Elementor بدون بازنویسی نمایش داده می‌شود' => strpos($source, "'_elementor_edit_mode'") !== false && strpos($source, "=== 'builder'") !== false,
+ 'نسخه مستقل قدیمی برای برگه خالی حفظ شده است' => strpos($source, 'if ($ks_has_elementor_content || $ks_has_editor_content)') !== false && strpos($source, 'ks-onepage__hero') !== false,
  'الگوی مستقل تک‌صفحه‌ای تعریف شده' => strpos($source, 'Template Name: لندینگ تک‌صفحه‌ای ثبت شرکت کارثبت') !== false,
  'فرم سفارش در لندینگ وجود ندارد' => strpos($source, 'karsabt_order_form') === false && strpos($source, '<form') === false,
  'ارتباط تلفنی مستقیم وجود دارد' => strpos($source, 'tel:') !== false,
