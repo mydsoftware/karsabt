@@ -35,6 +35,17 @@ $assert(function_exists('karsabt_docs_lock'), 'قفل مدارک در دسترس
 $assert(function_exists('karsabt_core_rate_limit_hit'), 'محدودکننده اتمیک درخواست‌ها بارگذاری شده است');
 $assert(function_exists('karsabt_audit_log') && function_exists('karsabt_audit_table'), 'ماژول ممیزی رویدادهای حساس بارگذاری شده است');
 
+$assert(function_exists('karsabt_sales_dashboard_metrics'), 'ماژول داشبورد عملکرد فروش بارگذاری شده است');
+if (function_exists('karsabt_sales_dashboard_metrics')) {
+    $salesStart = gmdate('Y-m-01 00:00:00');
+    $salesEnd = gmdate('Y-m-d H:i:s', strtotime('+1 month', strtotime($salesStart)));
+    $salesMetrics = karsabt_sales_dashboard_metrics($salesStart, $salesEnd);
+    $assert(isset($salesMetrics['new_customers'], $salesMetrics['new_orders'], $salesMetrics['invoices'], $salesMetrics['received'], $salesMetrics['activities'], $salesMetrics['overdue_followups']), 'ساختار شاخص‌های داشبورد فروش کامل است');
+    $invalidSalesMetrics = karsabt_sales_dashboard_metrics('invalid', 'invalid');
+    $assert(0 === $invalidSalesMetrics['new_orders'] && 0 === $invalidSalesMetrics['received'], 'بازه زمانی نامعتبر در گزارش فروش به خروجی خالی و امن منجر می‌شود');
+}
+
+
 
 if (function_exists('karsabt_core_rate_limit_hit')) {
     $rateKey = 'karsabt_ci_rate_' . wp_generate_uuid4();
