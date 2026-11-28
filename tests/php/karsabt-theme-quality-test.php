@@ -73,6 +73,17 @@ karsabt_test('تنظیم رنگ‌های برند با اعتبارسنجی رن
 karsabt_test('عدم نمایش اطلاعات تماس خالی در سربرگ', strpos($header, '$contact_location || $contact_email || $contact_phone') !== false);
 karsabt_test('ساختار لوگوی سفارشی بدون پیوند تودرتو', strpos($header, 'wp_get_attachment_image($karsabt_logo_id') !== false && strpos($header, '<a class="brand brand--custom-logo"') !== false && strpos($header, 'the_custom_logo()') === false);
 karsabt_test('متن جایگزین لوگوی سفارشی و محدودیت اندازه واکنش‌گرا', strpos($header, '_wp_attachment_image_alt') !== false && strpos($css, '.brand--custom-logo .custom-logo') !== false && strpos($css, 'max-width: min(190px, 52vw)') !== false);
+$archive_template = (string) file_get_contents($theme . '/archive.php');
+$index_template = (string) file_get_contents($theme . '/index.php');
+$search_template = (string) file_get_contents($theme . '/search.php');
+$post_card_template = (string) file_get_contents($theme . '/template-parts/post-card.php');
+karsabt_test('آرشیو نوشته‌ها از محل نمایش Elementor پشتیبانی می‌کند', strpos($archive_template, "elementor_theme_do_location('archive')") !== false);
+karsabt_test('آرشیو و صفحه وبلاگ از کارت مشترک نوشته استفاده می‌کنند', strpos($archive_template, "get_template_part('template-parts/post-card')") !== false && strpos($index_template, "get_template_part('template-parts/post-card')") !== false);
+karsabt_test('نتایج جست‌وجو از کارت مشترک نوشته استفاده می‌کنند', strpos($search_template, "get_template_part('template-parts/post-card')") !== false);
+karsabt_test('کارت نوشته تاریخ و دسته‌بندی را با خروجی امن نمایش می‌دهد', strpos($post_card_template, 'get_the_date(DATE_W3C)') !== false && strpos($post_card_template, 'get_category_link') !== false && strpos($post_card_template, 'esc_html($categories[0]->name)') !== false);
+karsabt_test('کارت نوشته تصویر شاخص و جایگزین بدون تصویر دارد', strpos($post_card_template, 'the_post_thumbnail') !== false && strpos($post_card_template, 'post-card-placeholder') !== false);
+karsabt_test('صفحه وبلاگ و آرشیو صفحه‌بندی قابل دسترس دارند', strpos($archive_template, 'the_posts_pagination') !== false && strpos($index_template, 'the_posts_pagination') !== false && strpos($search_template, 'the_posts_pagination') !== false);
+karsabt_test('استایل آرشیو مقالات در موبایل تک‌ستونه می‌شود', strpos($css, '.karsabt-blog-archive .posts-grid') !== false && strpos($css, '@media (max-width: 600px)') !== false);
 $homepage = (string) file_get_contents($theme . '/front-page.php');
 karsabt_test('قالب صفحه اصلی محتوای برگه را از ویرایشگر وردپرس نمایش می‌دهد', strpos($homepage, 'the_content()') !== false && strpos($homepage, 'have_posts()') !== false);
 karsabt_test('عدم قراردادن متن و سکشن ثابت در قالب صفحه اصلی', strpos($homepage, 'ثبت شرکت و تغییرات') === false && strpos($homepage, 'hero-copy') === false && strpos($homepage, 'new WP_Query') === false);
