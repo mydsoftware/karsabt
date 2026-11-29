@@ -127,3 +127,26 @@ button, input, select, textarea { font: inherit; }
 .karsabt-blog-archive .navigation.pagination { margin-top: 2rem; }
 @media (max-width: 900px) { .karsabt-blog-archive .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; } }
 @media (max-width: 600px) { .karsabt-blog-archive .posts-grid { grid-template-columns: 1fr; } .karsabt-blog-archive .post-content { padding: 1rem; } }
+
+
+/* تجربه مطالعه مقاله تکی */
+.karsabt-single{padding-block:clamp(2rem,5vw,4rem)}
+.karsabt-article{max-width:900px;margin-inline:auto}
+.karsabt-article__header{margin-bottom:2rem}
+.karsabt-article__eyebrow{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;color:var(--muted);font-size:.9rem}
+.karsabt-article__title{font-size:clamp(2rem,4vw,3rem);line-height:1.5;color:var(--navy);margin:.6rem 0 1rem}
+.karsabt-article__terms,.karsabt-article__footer{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}
+.karsabt-article__terms a,.karsabt-article__footer a{display:inline-flex;padding:.25rem .75rem;border-radius:999px;background:var(--pale);color:var(--blue);font-size:.85rem}
+.karsabt-article__featured-image{margin:1.5rem 0 0;overflow:hidden;border-radius:1.25rem;background:var(--pale)}
+.karsabt-article__featured-image img{display:block;width:100%;height:auto;max-height:520px;object-fit:cover}
+.karsabt-article__content{max-width:780px;margin-inline:auto;line-height:2.15;overflow-wrap:anywhere}
+.karsabt-article__content h2,.karsabt-article__content h3{color:var(--navy);line-height:1.6;margin-top:2rem}
+.karsabt-article__content p{margin-block:1rem}
+.karsabt-article__content figure{margin:1.5rem 0}
+.karsabt-article__content img{border-radius:1rem}
+.karsabt-article__pages,.karsabt-article__navigation{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;margin:2rem 0;padding:1rem;border:1px solid var(--line);border-radius:1rem}
+.karsabt-article__navigation a{color:var(--blue);font-weight:700}
+.karsabt-related{border-top:1px solid var(--line);margin-top:3rem;padding-top:2rem}
+.karsabt-related h2{color:var(--navy);margin:0 0 1.25rem}
+.karsabt-related .posts-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.karsabt-article__title{font-size:1.8rem}.karsabt-related .posts-grid{grid-template-columns:1fr}.karsabt-article__navigation{display:grid}.karsabt-article__featured-image img{max-height:320px}}
