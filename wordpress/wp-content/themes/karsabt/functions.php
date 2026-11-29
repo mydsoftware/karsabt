@@ -323,6 +323,20 @@ add_filter('the_content', 'karsabt_prepend_page_breadcrumbs', 8);
 
 
 
+/** شمارش واژه‌های متن نوشته با پشتیبانی از متن فارسی و بدون وابستگی به mbstring. */
+function karsabt_get_post_word_count($content) {
+    $plain_text = trim(preg_replace('/\\s+/u', ' ', wp_strip_all_tags(strip_shortcodes((string) $content))));
+    if ('' === $plain_text) { return 0; }
+    $words = preg_split('/\\s+/u', $plain_text, -1, PREG_SPLIT_NO_EMPTY);
+    return is_array($words) ? count($words) : 0;
+}
+
+/** برآورد زمان مطالعه؛ مبنا ۲۰۰ واژه در دقیقه و حداقل یک دقیقه است. */
+function karsabt_get_reading_time($content) {
+    $word_count = karsabt_get_post_word_count($content);
+    return max(1, (int) ceil($word_count / 200));
+}
+
 function karsabt_output_seo_schema() {
     if (is_admin() || karsabt_has_seo_plugin()) { return; }
     $graph = array();
@@ -361,6 +375,35 @@ function karsabt_output_seo_schema() {
                 'isPartOf' => array('@id' => home_url('/#website')),
                 'about' => array('@id' => home_url('/#organization')),
             );
+        }
+    }
+
+    if (is_singular('post')) {
+        $article = get_queried_object();
+        if ($article instanceof WP_Post && 'publish' === $article->post_status) {
+            $article_url = get_permalink($article);
+            $article_image = get_the_post_thumbnail_url($article, 'large');
+            $author_name = get_the_author_meta('display_name', $article->post_author);
+            $article_data = array(
+                '@type' => 'BlogPosting',
+                '@id' => $article_url . '#article',
+                'mainEntityOfPage' => array('@id' => $article_url . '#webpage'),
+                'headline' => get_the_title($article),
+                'description' => wp_strip_all_tags(karsabt_get_meta_description()),
+                'datePublished' => get_post_time('c', true, $article),
+                'dateModified' => get_post_modified_time('c', true, $article),
+                'author' => array('@type' => 'Person', 'name' => $author_name),
+                'publisher' => array('@id' => home_url('/#organization')),
+                'inLanguage' => 'fa-IR',
+                'wordCount' => karsabt_get_post_word_count($article->post_content),
+                'timeRequired' => 'PT' . karsabt_get_reading_time($article->post_content) . 'M',
+            );
+            if ($article_image) { $article_data['image'] = array(esc_url_raw($article_image)); }
+            $article_categories = get_the_category($article->ID);
+            if (!empty($article_categories)) { $article_data['articleSection'] = wp_list_pluck($article_categories, 'name'); }
+            $article_tags = get_the_tags($article->ID);
+            if (!empty($article_tags) && !is_wp_error($article_tags)) { $article_data['keywords'] = wp_list_pluck($article_tags, 'name'); }
+            $graph[] = $article_data;
         }
     }
 
