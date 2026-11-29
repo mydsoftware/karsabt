@@ -54,7 +54,7 @@ karsabt_test('قالب نوشته تکی عنوان، نویسنده و تاری
 karsabt_test('زمان مطالعه مقاله از متن فارسی محاسبه می‌شود', strpos($functions, 'function karsabt_get_post_word_count') !== false && strpos($functions, 'preg_split') !== false && strpos($functions, 'function karsabt_get_reading_time') !== false);
 karsabt_test('مقالات مرتبط محدود و بدون تکرار مقاله جاری هستند', strpos($single_template, "'posts_per_page' => 3") !== false && strpos($single_template, "'post__not_in' => array(get_the_ID())") !== false && strpos($single_template, 'wp_reset_postdata()') !== false);
 karsabt_test('صفحه مقاله دارای پیمایش قبلی و بعدی و صفحه‌بندی محتواست', strpos($single_template, 'previous_post_link') !== false && strpos($single_template, 'next_post_link') !== false && strpos($single_template, 'wp_link_pages') !== false);
-karsabt_test('داده ساختاریافته BlogPosting فقط برای نوشته منتشرشده تولید می‌شود', strpos($functions, "'@type' => 'BlogPosting'") !== false && strpos($functions, "'publish' === $article->post_status") !== false && strpos($functions, 'karsabt_has_seo_plugin()') !== false);
+karsabt_test('داده ساختاریافته BlogPosting فقط برای نوشته منتشرشده تولید می‌شود', strpos($functions, "'@type' => 'BlogPosting'") !== false && strpos($functions, "'publish' === \$article->post_status") !== false && strpos($functions, 'karsabt_has_seo_plugin()') !== false);
 karsabt_test('طراحی مقاله تکی واکنش‌گرا و دارای سبک محتوای خوانا است', strpos($css, '.karsabt-article__content') !== false && strpos($css, '.karsabt-related .posts-grid') !== false && strpos($css, '@media(max-width:760px)') !== false);
 
 karsabt_test('وجود محافظ nonce برای ذخیره FAQ', strpos($functions, 'wp_verify_nonce') !== false);
